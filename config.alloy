@@ -1,32 +1,65 @@
-logging {
-  level  = "info"
-  format = "logfmt"
-}
-
 // ###############################
 // #### Metrics Configuration ####
 // ###############################
 
-// Host Cadvisor on the Docker socket to expose container metrics.
-prometheus.exporter.cadvisor "expose_metrics" {
-  docker_only = true
+// Collect System Metrics
+
+prometheus.exporter.unix "host" { }
+
+discovery.relabel "host" {
+    targets = prometheus.exporter.unix.host.targets
+
+    rule {
+    target_label = "instance"
+    replacement  = constants.hostname
+    }
 }
 
+prometheus.scrape "host" {
+    targets    = discovery.relabel.host.output
+    forward_to = [prometheus.remote_write.local_container.receiver]
+    }
 
+// Host Cadvisor on the Docker socket to expose container metrics.
+prometheus.exporter.cadvisor "container_metrics" {
+    docker_only = true
+}
+
+discovery.relabel "container_metrics" {
+    targets = prometheus.exporter.cadvisor.container_metrics.targets
+
+    rule {
+    source_labels = ["container_label_com_docker_compose_project"]
+    target_label  = "compose_project"
+    }
+    rule {
+    source_labels = ["container_label_com_docker_compose_service"]
+    target_label  = "compose_service"
+    }
+    rule {
+    regex  = "container_label_."
+    action = "labeldrop"
+    }
+    rule {
+    target_label = "instance"
+    replacement  = constants.hostname
+    }
+
+}
 
 // Configure a prometheus.scrape component to collect cadvisor metrics.
-prometheus.scrape "scraper" {
-  targets    = prometheus.exporter.cadvisor.expose_metrics.targets
-  forward_to = [ prometheus.remote_write.demo.receiver ]
+prometheus.scrape "container_metrics" {
+  targets    = discovery.relabel.container_metrics.output
+  forward_to = [ prometheus.remote_write.local_container.receiver ]
 
 
   scrape_interval = "10s"
 }
 
 // Configure a prometheus.remote_write component to send metrics to a Prometheus server.
-prometheus.remote_write "demo" {
+prometheus.remote_write "local_container" {
   endpoint {
-    url = "http://prometheus:9090/api/v1/write"
+    url = "http://prometheus:9090/prometheus/api/v1/write"
   }
 }
 
@@ -35,33 +68,55 @@ prometheus.remote_write "demo" {
 // ###############################
 
 // Discover Docker containers and extract metadata.
-discovery.docker "linux" {
+discovery.docker "container_logs" {
   host = "unix:///var/run/docker.sock"
 }
 
+// Define a relabeling rule to create a service name from the container name.
+discovery.relabel "container_logs" {
+      targets = []
+  
+      rule {
+          source_labels = ["__meta_docker_container_name"]
+          regex = "/(.*)"
+          target_label = "container_name"
+      }
+
+     rule {
+        target_label = "instance"
+        replacement  = constants.hostname
+    }
+
+    rule {
+        target_label = "application"
+        replacement  = "docker"
+    }
+
+  }
+
 
 // Configure a loki.source.docker component to collect logs from Docker containers.
-loki.source.docker "default" {
+loki.source.docker "container_logs" {
   host       = "unix:///var/run/docker.sock"
-  targets    = discovery.docker.linux.targets
-  forward_to = [loki.process.docker_logs.receiver]
+  targets    = discovery.docker.container_logs.targets
+  relabel_rules = discovery.relabel.container_logs.rules
+  forward_to = [loki.write.local.receiver]
 }
 
 // Process and filter Docker logs before sending to Loki.
 // Example: Drop logs from infrastructure containers.
 // Modify the regex pattern to match container names you want to exclude.
-loki.process "docker_logs" {
-  forward_to = [loki.write.local.receiver]
+// loki.process "docker_logs" {
+//   forward_to = [loki.write.local.receiver]
 
-  stage.drop {
-    source     = "container_name"
-    expression = "(alloy|grafana|loki)"
-  }
-}
+//   stage.drop {
+//     source     = "container_name"
+//     expression = "(alloy|grafana|loki)"
+//   }
+// }
 
 loki.write "local" {
   endpoint {
     url = "http://loki:3100/loki/api/v1/push"
   }
 }
-
