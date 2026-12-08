@@ -2,23 +2,14 @@ name: application-stack
 
 services: 
   frontend:
-    build:
-      context: ./frontend
-      tags: 
-        - frontend:latest
-    env_file: ./frontend/.env 
-       
+    image: frontend:latest
+    env_file: ./frontend/.env        
     networks: 
       - shared-network
 
   backend:
-    pull_policy: build
-    build: 
-      context: ./backend
-      tags: 
-        - backend:latest
+    image: backend:latest
     env_file: ./backend/.env 
-
     networks: 
       - shared-network
     depends_on: 
