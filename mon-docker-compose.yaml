@@ -9,7 +9,7 @@ services:
       - 9090:9090
     command:
       - --config.file=/etc/prometheus/prometheus.yaml
-      - --web.external-url=https://jerrylabs.com/prometheus/
+      - --web.external-url=http://jerrylabs.com/prometheus/
       - --web.enable-remote-write-receiver
     volumes:
       - ./prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
