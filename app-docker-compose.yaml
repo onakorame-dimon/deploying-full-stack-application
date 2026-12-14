@@ -3,12 +3,14 @@ name: application-stack
 services: 
   frontend:
     image: frontend:latest
+    container_name: frontend
     env_file: ./frontend/.env        
     networks: 
       - shared-network
 
   backend:
     image: backend:latest
+    container_name: backend
     env_file: ./backend/.env 
     networks: 
       - shared-network
@@ -17,18 +19,21 @@ services:
    
   db: 
     image: postgres:18-alpine3.24
+    container_name: db
     networks: 
       - shared-network
     env_file: ./backend/.env
 
   db_manager:
     image: adminer:5
+    container_name: db_manager
     networks: 
       - shared-network 
 
 # TODO: Replace with traefik
   proxy_manager: 
     image: jc21/nginx-proxy-manager:latest
+    container_name: app_proxy
     networks: 
       - shared-network
     ports: 
