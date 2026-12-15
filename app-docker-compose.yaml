@@ -3,6 +3,7 @@ name: application-stack
 services: 
   frontend:
     image: frontend:latest
+    build: .backend/
     container_name: frontend
     env_file: ./frontend/.env        
     networks: 
@@ -10,6 +11,7 @@ services:
 
   backend:
     image: backend:latest
+    build: ./backend
     container_name: backend
     env_file: ./backend/.env 
     networks: 
