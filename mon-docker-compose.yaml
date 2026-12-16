@@ -9,7 +9,7 @@ services:
       - 9090:9090
     command:
       - --config.file=/etc/prometheus/prometheus.yaml
-      - --web.external-url=http://jerrylabs.com/prometheus/
+      - --web.external-url=https://jerrylabs.mooo.com/prometheus/
       - --web.enable-remote-write-receiver
     volumes:
       - ./prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
@@ -20,7 +20,7 @@ services:
     container_name: grafana
     image: grafana/grafana
     environment:
-       GF_SERVER_ROOT_URL: http://jerrylabs.com/grafana
+       GF_SERVER_ROOT_URL: https://jerrylabs.mooo.com/grafana
        GF_SERVER_SERVE_FROM_SUB_PATH: true
     ports:
       - '3000:3000'
