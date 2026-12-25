@@ -148,6 +148,15 @@ From your browser, open the url: `localhost:81` to configure the proxy manager v
 
 **NOTE:** I configured a host file entry (on Windows O.S) that points the domain jerrylabs.com to the localhost IP address 127.0.0.1 
 
+### 8. Clean Up
+
+Stop all the running instances
+
+```bash
+docker compose down
+docker compose -f mon-docker-compose.yaml up down
+```
+
 ## Additional Documentation
 
 - [Challenges and project reflections](docs)
