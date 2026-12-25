@@ -124,28 +124,31 @@ docker build -t frontend:latest ./frontend
 docker build -t backend:latest ./backend
 ```
 
-### 5. Start the application
+### 6. Start the application
 
 ```bash
 docker compose  up -d
 ```
 
-### 5. Start the monitoring stack
+### 7. Start the monitoring stack
 
 ```bash
 docker compose -f mon-docker-compose.yaml up -d
 ```
 
-### 6. Configure Nginx Proxy Manager
+### 8. Configure Nginx Proxy Manager
 
 From your browser, open the url: `localhost:81` to configure the proxy manager via the webUI.
-![Image]()
+
+![Image](./docs/img/npm_config.png)
 
 ### 7. Verify the application is running
-![image]()
+
+![image](./docs/img/verify_app.png)
+
+**NOTE:** I configured a host file entry (on Windows O.S) that points the domain jerrylabs.com to the localhost IP address 127.0.0.1 
 
 ## Additional Documentation
 
 - [Challenges and project reflections](docs)
 - [Medium article]() on how I accomplished the project
-
