@@ -154,7 +154,7 @@ Stop all the running instances
 
 ```bash
 docker compose down
-docker compose -f mon-docker-compose.yaml up down
+docker compose -f mon-docker-compose.yaml down
 ```
 
 ## Additional Documentation
